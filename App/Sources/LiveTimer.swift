@@ -14,7 +14,7 @@ enum LiveTimer {
         // after the deadline the activity goes stale and the widget switches to "overdue" by itself
         let content = ActivityContent(state: TimerAttributes.ContentState(overdue: overdue),
                                       staleDate: overdue ? m.failTime : m.deadline)
-        _ = try? Activity.request(attributes: attributes, content: content, pushType: nil)
+        _ = try? ActivityKit.Activity<TimerAttributes>.request(attributes: attributes, content: content, pushType: nil)
     }
 
     /// Called when the app comes to the front: put the activity back if it was swiped away,
@@ -24,13 +24,13 @@ enum LiveTimer {
             await end()
             return
         }
-        let live = Activity<TimerAttributes>.activities.filter { $0.activityState == .active || $0.activityState == .stale }
+        let live = ActivityKit.Activity<TimerAttributes>.activities.filter { $0.activityState == .active || $0.activityState == .stale }
         if live.contains(where: { $0.attributes.startedAt == m.startedAt }) { return }
         await start(for: m)
     }
 
     static func end() async {
-        for activity in Activity<TimerAttributes>.activities {
+        for activity in ActivityKit.Activity<TimerAttributes>.activities {
             await activity.end(nil, dismissalPolicy: .immediate)
         }
     }
