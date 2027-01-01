@@ -5,3 +5,5 @@ Payload/
 __pycache__/
 APP_TOKEN*
 App/Info.plist
+LiveActivity/Info.plist
+App/MorningChallenge.entitlements

@@ -35,6 +35,12 @@ jobs:
         run: |
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/MorningChallenge.app Payload/
+          ls Payload/MorningChallenge.app/PlugIns/MorningLive.appex
+          # ad-hoc sign so the entitlements (time-sensitive bells) travel inside the binary;
+          # Sideloadly re-signs with the real certificate and keeps them
+          codesign --force --sign - Payload/MorningChallenge.app/PlugIns/MorningLive.appex
+          codesign --force --sign - --entitlements App/MorningChallenge.entitlements Payload/MorningChallenge.app
+          codesign -d --entitlements - Payload/MorningChallenge.app
           zip -qry MorningChallenge.ipa Payload
 
       - uses: actions/upload-artifact@v4

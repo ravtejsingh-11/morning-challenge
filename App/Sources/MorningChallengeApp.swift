@@ -70,7 +70,11 @@ struct RootView: View {
     private func route() {
         let justLost = store.evaluate()
         let justMissed = store.evaluateExtra()
-        if justLost || justMissed { Task { await Bells.cancelAll() } }
+        if justLost || justMissed {
+            Task { await Bells.cancelAll() }
+        } else {
+            Task { await LiveTimer.sync(with: store.current ?? store.extra) }
+        }
         if store.current != nil || store.extra != nil {
             screen = .countdown
         } else if justLost {

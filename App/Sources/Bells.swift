@@ -21,6 +21,7 @@ enum Bells {
 
     static func schedule(for m: Morning) async {
         await cancelAll()
+        await LiveTimer.start(for: m)
         if m.isAction {
             notify(id: "soft-bells", at: m.softBellTime, title: "Wrap up", body: "75% of your time is gone. Next: \(m.activity)", sound: "soft_bells.wav")
             notify(id: "deadline-bells", at: m.deadline, title: "Do it now", body: "\(m.activity) — then tap “Done”.", sound: "deadline_bells.wav")
@@ -34,6 +35,7 @@ enum Bells {
 
     static func cancelAll() async {
         Chime.stop()
+        await LiveTimer.end()
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
         if let raw = UserDefaults.standard.string(forKey: alarmKey), let id = UUID(uuidString: raw) {
             try? AlarmManager.shared.stop(id: id)
